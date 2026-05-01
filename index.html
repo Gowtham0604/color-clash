@@ -1,225 +1,114 @@
-<style>
-*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;}
-body{font-family:var(--font-sans,system-ui);background:transparent;touch-action:manipulation;}
-#game{width:100%;min-height:580px;border-radius:var(--border-radius-lg,12px);border:0.5px solid var(--color-border-tertiary);overflow:hidden;position:relative;background:var(--color-background-primary);}
-#hud{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:0.5px solid var(--color-border-tertiary);}
-.stat{display:flex;flex-direction:column;align-items:center;gap:2px;}
-.stat-label{font-size:11px;color:var(--color-text-tertiary);letter-spacing:0.5px;text-transform:uppercase;}
-.stat-val{font-size:20px;font-weight:500;color:var(--color-text-primary);}
-#arena{padding:20px 18px;display:flex;flex-direction:column;align-items:center;gap:20px;}
-#question{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;}
-#word-display{font-size:38px;font-weight:500;transition:color 0.05s;}
-#instruction{font-size:13px;color:var(--color-text-secondary);line-height:1.6;text-align:center;}
-#choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;}
-.choice{padding:18px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);font-size:14px;font-weight:500;cursor:pointer;text-align:center;transition:transform 0.1s,background 0.1s;display:flex;flex-direction:column;align-items:center;gap:6px;}
-.choice:active{transform:scale(0.96);}
-.choice .dot{width:28px;height:28px;border-radius:50%;}
-.choice.correct{background:#E1F5EE;border-color:#1D9E75;color:#085041;}
-.choice.wrong{background:#FAECE7;border-color:#D85A30;color:#712B13;}
-#progress{width:100%;max-width:340px;height:4px;background:var(--color-background-secondary);border-radius:2px;overflow:hidden;}
-#progress-bar{height:100%;border-radius:2px;background:#7F77DD;transition:width 0.1s linear;}
-#screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--color-background-primary);z-index:30;padding:24px;}
-#screen h2{font-size:26px;font-weight:500;color:var(--color-text-primary);}
-#screen p{font-size:14px;color:var(--color-text-secondary);text-align:center;max-width:300px;line-height:1.6;}
-#screen button{padding:12px 32px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:15px;cursor:pointer;font-family:var(--font-sans);}
-#screen button:hover{background:var(--color-background-tertiary);}
-.score-row{display:flex;justify-content:space-between;width:100%;max-width:260px;font-size:13px;color:var(--color-text-secondary);}
-.score-row span:last-child{color:var(--color-text-primary);font-weight:500;}
-#leaderboard{width:100%;max-width:300px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;}
-.lb-row{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:13px;border-bottom:0.5px solid var(--color-border-tertiary);}
-.lb-row:last-child{border-bottom:none;}
-.lb-row.me{background:var(--color-background-secondary);}
-.lb-rank{font-size:13px;font-weight:500;width:20px;color:var(--color-text-secondary);}
-.lb-name{flex:1;color:var(--color-text-primary);}
-.lb-score{font-weight:500;color:#7F77DD;}
-#name-input{padding:10px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:14px;font-family:var(--font-sans);width:200px;outline:none;}
-#feedback{font-size:28px;font-weight:500;min-height:40px;transition:opacity 0.2s;}
-#streak-display{font-size:13px;color:var(--color-text-secondary);}
-#time-display{font-size:13px;font-weight:500;color:#7F77DD;min-width:60px;text-align:center;}
-</style>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Color Clash - Premium Brain Game</title>
+  <meta name="description" content="A fast-paced brain game testing your perception of color vs. text.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Background Animated Shapes -->
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <div class="bg-shape shape-3"></div>
 
-<div id="game">
-  <div id="hud">
-    <div class="stat"><span class="stat-label">Score</span><span class="stat-val" id="score-disp">0</span></div>
-    <div class="stat"><span class="stat-label">Round</span><span class="stat-val" id="round-disp">1/15</span></div>
-    <div class="stat"><span class="stat-label">Streak</span><span class="stat-val" id="streak-disp">0</span></div>
-    <div class="stat"><span class="stat-label">Best</span><span class="stat-val" id="best-disp">0</span></div>
+    <main id="game-container" class="glass-panel">
+      <!-- Start Screen -->
+      <section id="screen-start" class="screen active">
+        <div class="logo-container">
+          <h1 class="logo">Color <span class="logo-clash">Clash</span></h1>
+          <p class="subtitle">A true test of your perception</p>
+        </div>
+        
+        <div class="instructions">
+          <p>A color word appears, but in a <strong>different</strong> ink color.</p>
+          <p>Tap the <strong>ink color</strong>, ignoring the word itself.</p>
+          <p class="highlight">Speed matters!</p>
+        </div>
+
+        <div class="input-group">
+          <input id="name-input" type="text" placeholder="Enter your name" maxlength="15" autocomplete="off" />
+        </div>
+        
+        <button id="btn-start" class="btn-primary">
+          <span>Play Now</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        </button>
+      </section>
+
+      <!-- Game Screen -->
+      <section id="screen-game" class="screen">
+        <header id="hud">
+          <div class="stat-box">
+            <span class="stat-label">Score</span>
+            <span class="stat-val" id="score-disp">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Streak</span>
+            <span class="stat-val streak-val" id="streak-disp">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Round</span>
+            <span class="stat-val" id="round-disp">1/15</span>
+          </div>
+        </header>
+
+        <div id="arena">
+          <div id="progress-container">
+            <div id="progress-bar"></div>
+          </div>
+          
+          <div id="question-area">
+            <div id="feedback-toast"></div>
+            <h2 id="word-display">RED</h2>
+            <p id="instruction">Select the INK color</p>
+          </div>
+
+          <div id="choices">
+            <!-- Choices injected via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- End Screen -->
+      <section id="screen-end" class="screen">
+        <h2 class="end-title">Round Complete!</h2>
+        
+        <div class="score-summary">
+          <div class="summary-row">
+            <span>Your Score</span>
+            <span id="final-score" class="highlight-score">0</span>
+          </div>
+          <div class="summary-row">
+            <span>Best Score</span>
+            <span id="best-score">0</span>
+          </div>
+          <div class="summary-row">
+            <span>Rank</span>
+            <span id="player-rank">#1</span>
+          </div>
+        </div>
+
+        <div class="leaderboard-container">
+          <h3>Top Players</h3>
+          <div id="leaderboard">
+            <!-- Leaderboard injected via JS -->
+          </div>
+        </div>
+
+        <button id="btn-restart" class="btn-primary">
+          <span>Play Again</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
+        </button>
+      </section>
+    </main>
   </div>
-  <div id="arena">
-    <div id="progress"><div id="progress-bar" style="width:100%"></div></div>
-    <div id="question">
-      <div id="feedback"></div>
-      <div id="word-display">RED</div>
-      <div id="instruction">Tap the color the word is <strong>written in</strong></div>
-    </div>
-    <div id="choices"></div>
-    <div id="streak-display" id="streak-msg"></div>
-  </div>
-  <div id="screen">
-    <h2>Color Clash</h2>
-    <p>A color word appears — but in a <strong>different</strong> color ink. Tap the <strong>ink color</strong>, not the word. Fast answers score more!</p>
-    <input id="name-input" type="text" placeholder="Your name (optional)" maxlength="16" autocomplete="off" />
-    <button onclick="startGame()">Start</button>
-  </div>
-</div>
-
-<script>
-const COLORS=[
-  {name:'Red',hex:'#E24B4A'},{name:'Blue',hex:'#378ADD'},{name:'Purple',hex:'#7F77DD'},
-  {name:'Green',hex:'#639922'},{name:'Orange',hex:'#EF9F27'},{name:'Pink',hex:'#D4537E'},
-  {name:'Teal',hex:'#1D9E75'},{name:'Coral',hex:'#D85A30'}
-];
-
-const TOTAL_ROUNDS=15;
-let score=0,streak=0,round=0,running=false,roundStart=0,answerLocked=false;
-let playerName='';
-let timerBar,timerInterval;
-const leaderboard=JSON.parse(localStorage.getItem('cc_lb')||'[]');
-
-const scoreDisp=document.getElementById('score-disp');
-const roundDisp=document.getElementById('round-disp');
-const streakDisp=document.getElementById('streak-disp');
-const bestDisp=document.getElementById('best-disp');
-const wordDisp=document.getElementById('word-display');
-const feedback=document.getElementById('feedback');
-const choicesEl=document.getElementById('choices');
-const progressBar=document.getElementById('progress-bar');
-const screen=document.getElementById('screen');
-const streakMsg=document.getElementById('streak-display');
-
-bestDisp.textContent=leaderboard[0]?.score||0;
-
-function startGame(){
-  playerName=document.getElementById('name-input')?.value.trim()||'You';
-  screen.style.display='none';
-  score=0;streak=0;round=0;running=true;
-  nextRound();
-}
-
-function nextRound(){
-  if(round>=TOTAL_ROUNDS){endGame();return;}
-  round++;
-  answerLocked=false;
-  feedback.textContent='';
-
-  const wordColor=COLORS[Math.floor(Math.random()*COLORS.length)];
-  let inkColor=COLORS[Math.floor(Math.random()*COLORS.length)];
-  while(inkColor.name===wordColor.name)inkColor=COLORS[Math.floor(Math.random()*COLORS.length)];
-
-  wordDisp.textContent=wordColor.name.toUpperCase();
-  wordDisp.style.color=inkColor.hex;
-
-  const choices=shuffle([inkColor,...pickOthers(inkColor,3)]);
-
-  choicesEl.innerHTML=choices.map(c=>`
-    <div class="choice" onclick="answer('${c.name}','${inkColor.name}')" data-color="${c.name}">
-      <div class="dot" style="background:${c.hex}"></div>
-      <span>${c.name}</span>
-    </div>
-  `).join('');
-
-  roundDisp.textContent=round+'/'+TOTAL_ROUNDS;
-  roundStart=Date.now();
-  startTimer();
-  updateHud();
-}
-
-function startTimer(){
-  clearInterval(timerInterval);
-  progressBar.style.transition='none';
-  progressBar.style.width='100%';
-  const duration=Math.max(1500,3000-round*80);
-  setTimeout(()=>{
-    progressBar.style.transition=`width ${duration}ms linear`;
-    progressBar.style.width='0%';
-  },20);
-  timerInterval=setTimeout(()=>{
-    if(!answerLocked&&running){
-      answer(null,'__timeout__');
-    }
-  },duration);
-}
-
-function answer(chosen,correct){
-  if(answerLocked||!running)return;
-  answerLocked=true;
-  clearInterval(timerInterval);
-
-  const elapsed=(Date.now()-roundStart);
-  const isCorrect=chosen===correct;
-
-  choicesEl.querySelectorAll('.choice').forEach(el=>{
-    if(el.dataset.color===correct)el.classList.add('correct');
-    else if(el.dataset.color===chosen&&!isCorrect)el.classList.add('wrong');
-    el.style.pointerEvents='none';
-  });
-
-  if(isCorrect){
-    const speed=Math.max(0,3000-elapsed);
-    const pts=Math.round(100+(speed/30)*streak);
-    score+=pts;
-    streak++;
-    feedback.style.color='#1D9E75';
-    feedback.textContent=streak>=3?`+${pts} — ${streak}x streak!`:`+${pts}`;
-  } else {
-    streak=0;
-    feedback.style.color='#E24B4A';
-    feedback.textContent=chosen?'Wrong ink!':'Too slow!';
-  }
-
-  updateHud();
-  setTimeout(nextRound,700);
-}
-
-function updateHud(){
-  scoreDisp.textContent=score;
-  streakDisp.textContent=streak;
-  if(score>=(leaderboard[0]?.score||0))bestDisp.textContent=score;
-}
-
-function endGame(){
-  running=false;
-  clearInterval(timerInterval);
-
-  if(playerName){
-    leaderboard.push({name:playerName,score});
-    leaderboard.sort((a,b)=>b.score-a.score);
-    leaderboard.splice(5);
-    localStorage.setItem('cc_lb',JSON.stringify(leaderboard));
-  }
-  const myRank=leaderboard.findIndex(e=>e.name===playerName&&e.score===score)+1;
-
-  screen.innerHTML=`
-    <h2>Round Complete</h2>
-    <div style="display:flex;flex-direction:column;gap:6px;width:100%;max-width:260px;">
-      <div class="score-row"><span>Your score</span><span>${score}</span></div>
-      <div class="score-row"><span>Best ever</span><span>${leaderboard[0]?.score||score}</span></div>
-      <div class="score-row"><span>Your rank</span><span>#${myRank||'—'}</span></div>
-    </div>
-    <div id="leaderboard">
-      <div class="lb-row" style="background:var(--color-background-secondary);font-weight:500;font-size:12px;color:var(--color-text-secondary);">
-        <span class="lb-rank">#</span><span class="lb-name">Player</span><span class="lb-score">Score</span>
-      </div>
-      ${leaderboard.map((e,i)=>`<div class="lb-row${e.name===playerName&&e.score===score?' me':''}"><span class="lb-rank">${i+1}</span><span class="lb-name">${e.name}</span><span class="lb-score">${e.score}</span></div>`).join('')}
-    </div>
-    <button onclick="restart()">Play Again</button>
-  `;
-  screen.style.display='flex';
-}
-
-function restart(){
-  screen.innerHTML=`
-    <h2>Color Clash</h2>
-    <p>A color word appears — but in a different color ink. Tap the ink color, not the word. Fast answers score more!</p>
-    <input id="name-input" type="text" placeholder="Your name (optional)" maxlength="16" autocomplete="off" value="${playerName}" />
-    <button onclick="startGame()">Start</button>
-  `;
-  screen.style.display='flex';
-}
-
-function shuffle(arr){return arr.sort(()=>Math.random()-0.5);}
-function pickOthers(exclude,n){
-  const pool=COLORS.filter(c=>c.name!==exclude.name);
-  return shuffle(pool).slice(0,n);
-}
-</script>
+  <script src="script.js"></script>
+</body>
+</html>
